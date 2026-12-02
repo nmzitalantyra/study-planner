@@ -1,0 +1,104 @@
+<dialog id="friends-modal" class="task-modal">
+    <div class="auth-card modal-card">
+        <button type="button" class="modal-close" aria-label="Close">×</button>
+        <h1>Add Friends</h1>
+
+        <div class="input-wrap">
+            <input type="text" id="friend-search" placeholder="Search by username (3+ letters)" maxlength="32" autocomplete="off">
+        </div>
+
+        <div id="friend-results" class="friend-results"></div>
+
+        <a href="/leaderboard?view=friends" class="friends-link">View friends leaderboard</a>
+    </div>
+</dialog>
+
+<script>
+    (function () {
+        const modal = document.getElementById('friends-modal');
+        const input = document.getElementById('friend-search');
+        const results = document.getElementById('friend-results');
+        let timer = null;
+
+        function showMessage(text) {
+            results.innerHTML = '';
+            const p = document.createElement('p');
+            p.className = 'empty-tasks';
+            p.textContent = text;
+            results.appendChild(p);
+        }
+
+        async function search() {
+            const q = input.value.trim();
+            if (q.length < 3) {
+                results.innerHTML = '';
+                return;
+            }
+            try {
+                const res = await fetch('/friends/search?q=' + encodeURIComponent(q));
+                const users = await res.json();
+                results.innerHTML = '';
+                if (!users.length) {
+                    showMessage('No one found.');
+                    return;
+                }
+                users.forEach((u) => {
+                    const row = document.createElement('div');
+                    row.className = 'friend-row';
+
+                    const name = document.createElement('span');
+                    name.textContent = u.username;
+
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'friend-add';
+                    btn.textContent = 'Add';
+                    btn.addEventListener('click', async () => {
+                        btn.disabled = true;
+                        try {
+                            const r = await fetch('/friends/add', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ friend_id: u.id })
+                            });
+                            btn.textContent = r.ok ? 'Added ✓' : 'Try again';
+                            btn.disabled = r.ok;
+                        } catch (e) {
+                            btn.textContent = 'Try again';
+                            btn.disabled = false;
+                        }
+                    });
+
+                    row.appendChild(name);
+                    row.appendChild(btn);
+                    results.appendChild(row);
+                });
+            } catch (e) {
+                showMessage('Search failed.');
+            }
+        }
+
+        input.addEventListener('input', () => {
+            clearTimeout(timer);
+            timer = setTimeout(search, 250);
+        });
+
+        document.querySelectorAll('.open-friends').forEach((el) => {
+            el.addEventListener('click', (e) => {
+                e.preventDefault();
+                input.value = '';
+                results.innerHTML = '';
+                modal.showModal();
+                input.focus();
+            });
+        });
+
+        modal.querySelector('.modal-close').addEventListener('click', () => modal.close());
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.close();
+            }
+        });
+    })();
+</script>

@@ -66,13 +66,15 @@
                 <span>Click to start a 60 minute session</span>
             </div>
 
-
             <div class="leaderboard-preview">
                 <h3>Study Buddies 🏆</h3>
 
-                <p>🥇 Alex <span>12 hrs</span></p>
-                <p>🥈 Jamie <span>10 hrs</span></p>
-                <p>🥉 Taylor <span>8 hrs</span></p>
+                {{#each buddies}}
+                    <p>{{medal}} {{username}} <span>{{score}}</span></p>
+                {{else}}
+                    <p class="empty-tasks">Add friends to see them here.</p>
+                {{/each}}
+            </div>
             </div>
 
         </div>
@@ -118,14 +120,14 @@
                 </p>
             </a>
 
-            <div class="feature-card">
+            <a href="#" class="feature-card open-friends">
                 <span class="feature-icon">🏆</span>
                 <h3>Friendly Competition</h3>
                 <p>
                     Compete with friends and motivate
                     each other to reach your goals.
                 </p>
-            </div>
+            </a>
 
         </div>
 
@@ -150,5 +152,6 @@
 {{> edit_tasks}}
 {{> timer}}
 {{> dashboard}}
+{{> friends}}
 
 {{> footer}}

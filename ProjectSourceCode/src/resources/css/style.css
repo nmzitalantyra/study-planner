@@ -1211,7 +1211,66 @@ progress {
 
 
 /* =========================
-   12. RESPONSIVE DESIGN
+   13. Friends
+========================= */
+
+.friend-results {
+    text-align: left;
+    margin-bottom: 14px;
+    min-height: 40px;
+}
+
+.friend-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 4px;
+    border-bottom: 1px solid var(--line);
+}
+
+.auth-card .friend-add {
+    width: auto;
+    margin: 0;
+    padding: 4px 14px;
+    font-size: 14px;
+}
+
+.auth-card .friend-add:disabled {
+    background: var(--track);
+    color: var(--text-muted);
+    cursor: default;
+}
+
+.friends-link {
+    display: block;
+    font-size: 14px;
+    color: var(--link);
+    text-decoration: underline;
+}
+
+/* Leaderboard: Everyone / Friends toggle */
+
+.lb-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.lb-tabs a {
+    padding: 4px 14px;
+    font-size: 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 20px;
+}
+
+.lb-tabs a.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+}
+
+/* =========================
+   13. RESPONSIVE DESIGN
 ========================= */
 
 @media (max-width: 1000px) {
