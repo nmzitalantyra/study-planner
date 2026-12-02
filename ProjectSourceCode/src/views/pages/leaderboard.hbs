@@ -6,35 +6,44 @@
         <h1>Welcome Back &#x1F62E;&#x200D;&#x1F4A8;</h1>
 
         <section class="card">
-            <h2>Today's Progress</h2>
-            <progress value="75" max="100"></progress>
-            <span>75%</span>
+            <p>This Week's Progress</p>
+
+                <div class="sprout-progress">
+                    <div class="progress-fill" style="width: {{percent}}%"></div>
+                </div>
+
+                <span>{{done}} of {{total}} completed · {{percent}}%</span>
         </section>
 
         <section class="dash-card">
-            <h2>Upcoming Tasks</h2>
+            <div class="preview-tasks">
 
-            <ul>
-                <li><label><input type="checkbox">Task 1</label></li>
-                <li><label><input type="checkbox">Task 2</label></li>
-                <li><label><input type="checkbox">Task 3</label></li>
-            </ul>
-        </section>
+                <h3>Upcoming Tasks</h3>
 
-        <section class="card">
-            <h2>Study Timer</h2>
+                {{#each assignments}}
+                    <div class="task {{#if completed}}task-done{{/if}}">
+                        <form action="/assignments/{{id}}/toggle" method="post" class="task-check-form">
+                            <button type="submit" class="task-check" aria-label="Toggle complete">{{#if completed}}✓{{else}}○{{/if}}</button>
+                        </form>
+                        <div>
+                            <strong>{{title}}</strong>
+                            <small>{{course}} · Due {{due_label}}</small>
+                        </div>
+                    </div>
+                {{else}}
+                    <p class="empty-tasks">No assignments yet. Click Task Manager below to add one.</p>
+                {{/each}}
 
-            <p class="time">30:00</p>
-            <button>Start</button>
+            </div>
         </section>
 
         <section class="card">
             <h2>&#127942; Leaderboard</h2>
 
             <ol>
-                <li>Name #1 <span class="score">0</span></li>
-                <li class="you">You <span class="score">0</span></li>
-                <li>Name #2 <span class="score">0</span></li>
+                {{#each leaders}}
+                    <p>{{rank}}. {{username}} | {{score}}</p>
+                {{/each}}
             </ol>
         </section>
     </main>

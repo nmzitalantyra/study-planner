@@ -230,7 +230,7 @@ app.post('/assignments/:id/toggle', async (req, res) => {
     } catch (err) {
         console.error(err);
     }
-    res.redirect('/home');
+    res.redirect(req.get('Referer') || '/');
 });
 
 app.post('/assignments/:id/edit', async (req, res) => {
@@ -273,12 +273,52 @@ app.post('/assignments/:id/delete', async (req, res) => {
     res.redirect('/home');
 });
 
-app.get('/leaderboard', (req, res) => {
+app.get('/leaderboard', async (req, res) => {
     if (!req.session.user) {
         return res.redirect('/login');
     }
     
-    res.render('leaderboard');
+    try {
+        const leaders = await db.any('SELECT id, username, score FROM users ORDER BY score DESC LIMIT 20;');
+        const ranked = leaders.map((l, i) => ({ ...l, rank: i + 1 }));
+
+        const userId = req.session.user.id;
+
+        const assignments = await db.any(
+            `SELECT id, title, course, completed,
+                to_char(due_date, 'Mon FMDD') AS due_label,
+                to_char(due_date, 'YYYY-MM-DD') AS due_iso
+             FROM assignments
+             WHERE user_id = $1
+               AND (completed = FALSE OR due_date >= date_trunc('week', CURRENT_DATE))
+             ORDER BY completed, due_date
+             LIMIT 8`,
+            [userId]
+        );
+
+        const week = await db.one(
+            `SELECT COUNT(*)::int AS total,
+            COUNT(*) FILTER (WHERE completed)::int AS done
+            FROM assignments
+            WHERE user_id = $1
+            AND due_date >= date_trunc('week', CURRENT_DATE)
+            AND due_date < date_trunc('week', CURRENT_DATE) + INTERVAL '7 days'`,
+            [userId]
+        );
+
+        res.render('leaderboard', {
+            leaders: ranked,
+            assignments,
+            total: week.total,
+            done: week.done,
+            percent: week.total ? Math.round((week.done / week.total) * 100) : 0
+        });
+    }
+
+    catch (err) {
+        console.error(err);
+        res.status(500).send('Server error');
+    }
 });
 
 module.exports = app;
