@@ -218,20 +218,6 @@ app.post('/add-assignment', async (req, res) => {
     res.redirect('/home');
 });
 
-app.post('/assignments/:id/toggle', async (req, res) => {
-    if (!req.session.user) {
-        return res.redirect('/login');
-    }
-    try {
-        await db.none(
-            'UPDATE assignments SET completed = NOT completed WHERE id = $1 AND user_id = $2',
-            [req.params.id, req.session.user.id]
-        );
-    } catch (err) {
-        console.error(err);
-    }
-    res.redirect(req.get('Referer') || '/');
-});
 
 app.post('/assignments/:id/edit', async (req, res) => {
     if (!req.session.user) {
@@ -319,6 +305,31 @@ app.get('/leaderboard', async (req, res) => {
         console.error(err);
         res.status(500).send('Server error');
     }
+});
+
+const POINTS_PER_TASK = 1;
+
+app.post('/assignments/:id/toggle', async (req, res) => {
+    if (!req.session.user) {
+        return res.redirect('/login');
+    }
+    try {
+        await db.tx(async (t) => {
+            const row = await t.oneOrNone(
+                'UPDATE assignments SET completed = NOT completed WHERE id = $1 AND user_id = $2 RETURNING completed',
+                [req.params.id, req.session.user.id]
+            );
+            if (row) {
+                await t.none(
+                    'UPDATE users SET score = GREATEST(0, score + $1) WHERE id = $2',
+                    [row.completed ? POINTS_PER_TASK : -POINTS_PER_TASK, req.session.user.id]
+                );
+            }
+        });
+    } catch (err) {
+        console.error(err);
+    }
+    res.redirect(req.get('Referer') || '/');
 });
 
 module.exports = app;
