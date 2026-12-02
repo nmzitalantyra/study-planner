@@ -29,12 +29,17 @@
 </dialog>
 
 <script>
-    const editModal = document.getElementById('edit-modal');
-    const editForm = document.getElementById('edit-form');
-    const deleteForm = document.getElementById('delete-form');
+    (function () {
+        const editModal = document.getElementById('edit-modal');
+        const editForm = document.getElementById('edit-form');
+        const deleteForm = document.getElementById('delete-form');
 
-    document.querySelectorAll('.task-edit').forEach((btn) => {
-        btn.addEventListener('click', () => {
+        // Listens on the whole page, so ✎ buttons in any list work
+        document.addEventListener('click', (e) => {
+            const btn = e.target.closest('.task-edit, .cal-chip');
+            if (!btn) {
+                return;
+            }
             editForm.action = '/assignments/' + btn.dataset.id + '/edit';
             deleteForm.action = '/assignments/' + btn.dataset.id + '/delete';
             document.getElementById('edit-title').value = btn.dataset.title;
@@ -42,11 +47,13 @@
             document.getElementById('edit-due').value = btn.dataset.due;
             editModal.showModal();
         });
-    });
 
-    editModal.querySelector('.modal-close').addEventListener('click', () => editModal.close());
+        editModal.querySelector('.modal-close').addEventListener('click', () => editModal.close());
 
-    editModal.addEventListener('click', (e) => {
-        if (e.target === editModal) editModal.close();
-    });
+        editModal.addEventListener('click', (e) => {
+            if (e.target === editModal) {
+                editModal.close();
+            }
+        });
+    })();
 </script>

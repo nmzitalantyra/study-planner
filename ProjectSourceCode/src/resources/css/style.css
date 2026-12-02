@@ -844,6 +844,22 @@ a.feature-card:hover {
     text-decoration: underline;
 }
 
+.auth-card .task-edit {
+    width: auto;
+    margin: 0 0 0 auto;
+    padding: 4px 6px;
+    background: none;
+    color: var(--text-muted);
+    font-size: 18px;
+    line-height: 1;
+    border-radius: 6px;
+}
+
+.auth-card .task-edit:hover {
+    background: var(--section-alt);
+    color: var(--accent-dark);
+}
+
 
 /* =========================
    10. TIMER
@@ -1060,6 +1076,14 @@ a.feature-card:hover {
     background: var(--track);
     color: var(--text-muted);
     text-decoration: line-through;
+}
+
+.cal-chip {
+    cursor: pointer;
+}
+
+.cal-chip:hover {
+    filter: brightness(1.15);
 }
 
 

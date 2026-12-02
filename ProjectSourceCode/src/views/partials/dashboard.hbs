@@ -17,6 +17,8 @@
                         <strong>{{title}}</strong>
                         <small>{{course}} · Due {{due_label}}{{#if overdue}} · <span class="overdue-tag">Overdue</span>{{/if}}</small>
                     </div>
+                    <button type="button" class="task-edit" aria-label="Edit"
+                        data-id="{{id}}" data-title="{{title}}" data-course="{{course}}" data-due="{{due_iso}}">✎</button>
                 </div>
             {{else}}
                 <p class="empty-tasks">No assignments yet. Add one with Task Manager.</p>
@@ -111,6 +113,10 @@
                     chip.className = 'cal-chip' + (a.completed ? ' cal-chip-done' : '');
                     chip.textContent = a.title;
                     chip.title = a.title + ' · ' + a.course;
+                    chip.dataset.id = a.id;
+                    chip.dataset.title = a.title;
+                    chip.dataset.course = a.course;
+                    chip.dataset.due = a.due_iso;
                     cell.appendChild(chip);
                 });
 
