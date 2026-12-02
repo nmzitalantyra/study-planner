@@ -92,6 +92,17 @@ app.get('/home', async (req, res) => {
             [userId],
             (row) => row.course
         );
+        const medals = ['🥇', '🥈', '🥉'];
+        const buddies = await db.any(
+            `SELECT username, score FROM users
+             WHERE id = $1 OR id IN (SELECT friend_id FROM friendships WHERE user_id = $1)
+             ORDER BY score DESC, username
+             LIMIT 3`,
+            [userId]
+        );
+        buddies.forEach((b, i) => {
+            b.medal = medals[i];
+        });
 
         res.render('home', {
             username: req.session.user.username,
@@ -99,6 +110,7 @@ app.get('/home', async (req, res) => {
             allAssignments,
             assignmentsJson: JSON.stringify(allAssignments).replace(/</g, '\\u003c'),
             courses,
+            buddies,
             total: week.total,
             done: week.done,
             percent: week.total ? Math.round((week.done / week.total) * 100) : 0
@@ -265,10 +277,18 @@ app.get('/leaderboard', async (req, res) => {
     }
     
     try {
-        const leaders = await db.any('SELECT id, username, score FROM users ORDER BY score DESC LIMIT 20;');
-        const ranked = leaders.map((l, i) => ({ ...l, rank: i + 1 }));
-
         const userId = req.session.user.id;
+        const isFriends = req.query.view === 'friends';
+
+        const leaders = isFriends
+            ? await db.any(
+                `SELECT id, username, score FROM users
+                 WHERE id = $1 OR id IN (SELECT friend_id FROM friendships WHERE user_id = $1)
+                 ORDER BY score DESC LIMIT 20`,
+                [userId]
+            )
+            : await db.any('SELECT id, username, score FROM users ORDER BY score DESC LIMIT 20;');
+        const ranked = leaders.map((l, i) => ({ ...l, rank: i + 1 }));
 
         const assignments = await db.any(
             `SELECT id, title, course, completed,
@@ -330,6 +350,54 @@ app.post('/assignments/:id/toggle', async (req, res) => {
         console.error(err);
     }
     res.redirect(req.get('Referer') || '/');
+});
+
+app.get('/friends/search', async (req, res) => {
+    if (!req.session.user) {
+        return res.status(401).json([]);
+    }
+    const q = (req.query.q || '').trim();
+    if (q.length < 3) {
+        return res.json([]);
+    }
+    try {
+        const escaped = q.replace(/[\\%_]/g, '\\$&');
+        const rows = await db.any(
+            `SELECT id, username FROM users
+             WHERE username ILIKE $1
+               AND id <> $2
+               AND id NOT IN (SELECT friend_id FROM friendships WHERE user_id = $2)
+             ORDER BY username
+             LIMIT 8`,
+            ['%' + escaped + '%', req.session.user.id]
+        );
+        res.json(rows);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json([]);
+    }
+});
+
+app.post('/friends/add', async (req, res) => {
+    if (!req.session.user) {
+        return res.status(401).json({ ok: false });
+    }
+    const friendId = parseInt(req.body.friend_id, 10);
+    if (!friendId || friendId === req.session.user.id) {
+        return res.status(400).json({ ok: false });
+    }
+    try {
+        await db.none(
+            `INSERT INTO friendships (user_id, friend_id)
+             SELECT $1, id FROM users WHERE id = $2
+             ON CONFLICT DO NOTHING`,
+            [req.session.user.id, friendId]
+        );
+        res.json({ ok: true });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ ok: false });
+    }
 });
 
 module.exports = app;

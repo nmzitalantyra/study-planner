@@ -39,6 +39,10 @@
 
         <section class="card">
             <h2>&#127942; Leaderboard</h2>
+            <div class="lb-tabs">
+                <a href="/leaderboard" class="{{#unless isFriends}}active{{/unless}}">Everyone</a>
+                <a href="/leaderboard?view=friends" class="{{#if isFriends}}active{{/if}}">Friends</a>
+            </div>
 
             <ol>
                 {{#each leaders}}
