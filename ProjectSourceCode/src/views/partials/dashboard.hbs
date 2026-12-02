@@ -71,6 +71,12 @@
             return y + '-' + pad(m + 1) + '-' + pad(d);
         }
 
+        const PALETTE = ['#4d983f', '#3b82c4', '#d9822b', '#9b59b6', '#d94f70', '#14a3a3', '#b8921f', '#7a6a58'];
+        const courseNames = Array.from(new Set(data.map((a) => a.course))).sort();
+
+        function courseColor(course) {
+            return PALETTE[courseNames.indexOf(course) % PALETTE.length];
+        }
         function renderCalendar() {
             monthLabel.textContent = MONTHS[month] + ' ' + year;
 
@@ -117,6 +123,11 @@
                     chip.dataset.title = a.title;
                     chip.dataset.course = a.course;
                     chip.dataset.due = a.due_iso;
+                    if (a.completed) {
+                        chip.style.borderLeft = '4px solid ' + courseColor(a.course);
+                    } else {
+                        chip.style.background = courseColor(a.course);
+                    }
                     cell.appendChild(chip);
                 });
 
