@@ -1,6 +1,9 @@
 # Study Planner
 Our study planner
 
+Hosted on render here:
+https://study-planner-vle6.onrender.com/
+
 ## Group (014-2):
 
 ### Rayan Alsolami
