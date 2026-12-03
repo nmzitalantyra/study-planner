@@ -504,6 +504,8 @@ a.feature-card:hover {
 }
 
 .auth-logo {
+    width: 100px;
+    height: auto;
     font-size: 70px;
     line-height: 1;
     margin-bottom: 10px;
