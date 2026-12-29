@@ -504,6 +504,8 @@ a.feature-card:hover {
 }
 
 .auth-logo {
+    width: 100px;
+    height: auto;
     font-size: 70px;
     line-height: 1;
     margin-bottom: 10px;
@@ -844,6 +846,22 @@ a.feature-card:hover {
     text-decoration: underline;
 }
 
+.auth-card .task-edit {
+    width: auto;
+    margin: 0 0 0 auto;
+    padding: 4px 6px;
+    background: none;
+    color: var(--text-muted);
+    font-size: 18px;
+    line-height: 1;
+    border-radius: 6px;
+}
+
+.auth-card .task-edit:hover {
+    background: var(--section-alt);
+    color: var(--accent-dark);
+}
+
 
 /* =========================
    10. TIMER
@@ -1062,6 +1080,14 @@ a.feature-card:hover {
     text-decoration: line-through;
 }
 
+.cal-chip {
+    cursor: pointer;
+}
+
+.cal-chip:hover {
+    filter: brightness(1.15);
+}
+
 
 /* =========================
    11. LEADERBOARD PAGE
@@ -1069,7 +1095,7 @@ a.feature-card:hover {
 
 .dashboard-page {
     background: var(--bg);
-    padding: 24px;
+    padding: 40px 24px;
     min-height: 100vh;
 }
 
@@ -1077,18 +1103,45 @@ a.feature-card:hover {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 16px;
-    border: 3px solid var(--outline);
-    border-radius: 24px;
-    background: var(--panel-bg);
-    max-width: 600px;
+    max-width: 760px;
     margin: 0 auto;
-    padding: 24px;
+    padding: 28px;
+    background: var(--card-bg);
+    border: 2px solid var(--border);
+    border-radius: 24px;
+    box-shadow: 7px 7px 0px var(--shadow);
 }
 
+.card,
 .dash-card {
     padding: 16px;
-    border: 1.5px solid var(--outline);
+    background: var(--surface);
+    color: var(--text);
+    border: 1.5px solid var(--line);
     border-radius: 16px;
+}
+
+.dashboard .card p {
+    margin-bottom: 10px;
+    font-weight: bold;
+}
+
+.dashboard .card span {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.sprout-progress {
+    background-color: var(--track);
+    height: 13px;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+
+.dashboard .card h2 {
+    font-size: 24px;
+    margin-bottom: 12px;
 }
 
 .dashboard ul,
@@ -1096,6 +1149,29 @@ a.feature-card:hover {
     list-style: none;
     margin: 0;
     padding: 0;
+}
+
+.dashboard ol p {
+    margin: 0;
+    padding: 8px 0;
+    font-size: 15px;
+    font-weight: normal;
+    border-bottom: 1px solid var(--line);
+}
+
+.dashboard .task-check {
+    width: auto;
+    padding: 0;
+    background: none;
+    color: var(--accent);
+    font-size: 22px;
+    line-height: 1;
+    border-radius: 0;
+}
+
+.dashboard .task-check:hover {
+    background: none;
+    color: var(--accent-dark);
 }
 
 li {
@@ -1115,9 +1191,88 @@ progress {
     font-weight: bold;
 }
 
+@media (max-width: 700px) {
+    .dashboard {
+        grid-template-columns: 1fr;
+    }
+}
+.dashboard .task-check {
+    width: auto;
+    padding: 0;
+    background: none;
+    color: var(--accent);
+    font-size: 22px;
+    line-height: 1;
+    border-radius: 0;
+}
+
+.dashboard .task-check:hover {
+    background: none;
+    color: var(--accent-dark);
+}
+
 
 /* =========================
-   12. RESPONSIVE DESIGN
+   13. Friends
+========================= */
+
+.friend-results {
+    text-align: left;
+    margin-bottom: 14px;
+    min-height: 40px;
+}
+
+.friend-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 4px;
+    border-bottom: 1px solid var(--line);
+}
+
+.auth-card .friend-add {
+    width: auto;
+    margin: 0;
+    padding: 4px 14px;
+    font-size: 14px;
+}
+
+.auth-card .friend-add:disabled {
+    background: var(--track);
+    color: var(--text-muted);
+    cursor: default;
+}
+
+.friends-link {
+    display: block;
+    font-size: 14px;
+    color: var(--link);
+    text-decoration: underline;
+}
+
+/* Leaderboard: Everyone / Friends toggle */
+
+.lb-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.lb-tabs a {
+    padding: 4px 14px;
+    font-size: 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 20px;
+}
+
+.lb-tabs a.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+}
+
+/* =========================
+   13. RESPONSIVE DESIGN
 ========================= */
 
 @media (max-width: 1000px) {
