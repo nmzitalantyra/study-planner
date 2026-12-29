@@ -1,6 +1,13 @@
 # Study Sprout 🌱
 
+ timer-techniques
 Study Sprout is a study planner for college students. Add your assignments, see what's due in a list or on a calendar, focus with built-in study timers, and compete with friends on a leaderboard.
+=======
+Hosted on render here:
+https://study-planner-vle6.onrender.com/
+
+## Group (014-2):
+
 
 **Live site:** https://study-planner-vle6.onrender.com/
 

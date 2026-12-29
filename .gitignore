@@ -12,6 +12,9 @@
 *.env
 *.env.test
 
+# Demo
+demo_test_user.sql
+
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
 
